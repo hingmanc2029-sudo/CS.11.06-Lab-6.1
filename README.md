@@ -9,20 +9,20 @@ import java.util.Scanner;
 public class AdventureTime {
 
     public static void main(String[] args) {
-        String firstFile = "testInputOneTwo.txt";
-        String secondFile = "testInputThreeFour.txt";
+        String fileOne = "inputOneTwo.txt";
+        String fileTwo = "inputThreeFour.txt";
 
-        int ans1 = challengeOne(firstFile);
-        int ans2 = challengeTwo(firstFile);
-        int ans3 = challengeThree(secondFile);
-        int ans4 = challengeFour(secondFile);
+        int challengeOneAnswer = challengeOne(fileOne);
+        int challengeTwoAnswer = challengeTwo(fileOne);
+        int challengeThreeAnswer = challengeThree(fileTwo);
+        int challengeFourAnswer = challengeFour(fileTwo);
 
-        System.out.println("Challenge 1: " + ans1);
-        System.out.println("Challenge 2: " + ans2);
-        System.out.println("Challenge 3: " + ans3);
-        System.out.println("Challenge 4: " + ans4);
+        System.out.println("Challenge 1: " + challengeOneAnswer);
+        System.out.println("Challenge 2: " + challengeTwoAnswer);
+        System.out.println("Challenge 3: " + challengeThreeAnswer);
+        System.out.println("Challenge 4: " + challengeFourAnswer);
 
-        writeFileAllAnswers(ans1, ans2, ans3, ans4);
+        writeFileAllAnswers(challengeOneAnswer, challengeTwoAnswer, challengeThreeAnswer, challengeFourAnswer);
     }
 
     public static ArrayList<String> readFile(String filename) {
@@ -32,9 +32,11 @@ public class AdventureTime {
         try {
             Scanner sc = new Scanner(f);
             while (sc.hasNextLine()) {
-                String currentLine = sc.nextLine();
-                currentLine = currentLine.trim();
-                list.add(currentLine);
+                String line = sc.nextLine();
+                line = line.trim();
+                if (line.length() > 0) {
+                    list.add(line);
+                }
             }
             sc.close();
         } catch (FileNotFoundException e) {
@@ -50,15 +52,15 @@ public class AdventureTime {
             FileWriter fw = new FileWriter("AdventureTime.txt");
             PrintWriter pw = new PrintWriter(fw);
             
-            String line1 = "Challenge 1 Answer: " + a1;
-            String line2 = "Challenge 2 Answer: " + a2;
-            String line3 = "Challenge 3 Answer: " + a3;
-            String line4 = "Challenge 4 Answer: " + a4;
+            String out1 = "Challenge 1 Answer: " + a1;
+            String out2 = "Challenge 2 Answer: " + a2;
+            String out3 = "Challenge 3 Answer: " + a3;
+            String out4 = "Challenge 4 Answer: " + a4;
             
-            pw.println(line1);
-            pw.println(line2);
-            pw.println(line3);
-            pw.println(line4);
+            pw.println(out1);
+            pw.println(out2);
+            pw.println(out3);
+            pw.println(out4);
             
             pw.flush();
             pw.close();
@@ -72,30 +74,98 @@ public class AdventureTime {
     }
 
     public static int challengeOne(String filename) {
-        ArrayList<String> data = readFile(filename);
-        int result = 0;
+        ArrayList<String> lines = readFile(filename);
+        int count = 0;
         
-        return result; 
+        for (int i = 1; i < lines.size(); i++) {
+            String prevStr = lines.get(i - 1);
+            String currStr = lines.get(i);
+            
+            int prev = Integer.parseInt(prevStr);
+            int curr = Integer.parseInt(currStr);
+            
+            if (curr > prev) {
+                count = count + 1;
+            }
+        }
+        
+        return count;
     }
 
     public static int challengeTwo(String filename) {
-        ArrayList<String> data = readFile(filename);
-        int result = 0;
+        ArrayList<String> lines = readFile(filename);
+        int count = 0;
         
-        return result;
+        for (int i = 0; i < lines.size() - 3; i++) {
+            int a = Integer.parseInt(lines.get(i));
+            int b = Integer.parseInt(lines.get(i + 1));
+            int c = Integer.parseInt(lines.get(i + 2));
+            int d = Integer.parseInt(lines.get(i + 3));
+            
+            int sum1 = a + b + c;
+            int sum2 = b + c + d;
+            
+            if (sum2 > sum1) {
+                count = count + 1;
+            }
+        }
+        
+        return count;
     }
 
     public static int challengeThree(String filename) {
-        ArrayList<String> data = readFile(filename);
-        int result = 0;
+        ArrayList<String> lines = readFile(filename);
+        int horizontal = 0;
+        int depth = 0;
         
-        return result;
+        for (int i = 0; i < lines.size(); i++) {
+            String currentLine = lines.get(i);
+            int spaceIndex = currentLine.indexOf(" ");
+            String command = currentLine.substring(0, spaceIndex);
+            String numberStr = currentLine.substring(spaceIndex + 1);
+            int value = Integer.parseInt(numberStr);
+            
+            if (command.equals("forward")) {
+                horizontal = horizontal + value;
+            }
+            if (command.equals("down")) {
+                depth = depth + value;
+            }
+            if (command.equals("up")) {
+                depth = depth - value;
+            }
+        }
+        
+        int answer = horizontal * depth;
+        return answer;
     }
 
     public static int challengeFour(String filename) {
-        ArrayList<String> data = readFile(filename);
-        int result = 0;
+        ArrayList<String> lines = readFile(filename);
+        int horizontal = 0;
+        int depth = 0;
+        int aim = 0;
         
-        return result;
+        for (int i = 0; i < lines.size(); i++) {
+            String currentLine = lines.get(i);
+            int spaceIndex = currentLine.indexOf(" ");
+            String command = currentLine.substring(0, spaceIndex);
+            String numberStr = currentLine.substring(spaceIndex + 1);
+            int value = Integer.parseInt(numberStr);
+            
+            if (command.equals("down")) {
+                aim = aim + value;
+            }
+            if (command.equals("up")) {
+                aim = aim - value;
+            }
+            if (command.equals("forward")) {
+                horizontal = horizontal + value;
+                depth = depth + (aim * value);
+            }
+        }
+        
+        int answer = horizontal * depth;
+        return answer;
     }
 }
